@@ -1,0 +1,47 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group 'org.example'
+version '1.0-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
+    implementation 'com.checkout:checkout-sdk-java:6.9.4'
+    implementation 'org.apache.httpcomponents:httpclient:4.5.14'
+    implementation 'ch.qos.logback:logback-classic:1.5.13'
+    implementation 'org.slf4j:slf4j-api:1.7.36'
+}
+
+application {
+    mainClass = 'org.example.SdkQueueSimulationRealSdk'
+}
+
+// Allow running different main classes via command line args
+run {
+    if (project.hasProperty('args')) {
+        args project.property('args').split(',')
+    }
+    
+    // Allow specifying main class via args
+    if (project.hasProperty('mainClass')) {
+        mainClass = project.property('mainClass')
+    } else if (args && args.size() > 0) {
+        // If first arg looks like a class name, use it as main class
+        def firstArg = args[0]
+        if (firstArg.contains('.') || firstArg.matches('[A-Z].*')) {
+            mainClass = firstArg.startsWith('org.example.') ? firstArg : "org.example.${firstArg}"
+            args = args.drop(1)
+        }
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
